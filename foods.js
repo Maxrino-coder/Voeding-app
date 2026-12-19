@@ -14,6 +14,12 @@ const BUILTIN_FOODS = [
   {"id": "n-esn-designer", "name": "ESN Designer Protein (poeder)", "brand": "", "k": 375.8, "c": 8.7, "p": 74, "f": 5, "portions": []},
   {"id": "n-banaan", "name": "Banaan", "brand": "", "k": 76, "c": 19, "p": 0, "f": 0, "portions": []},
   {"id": "n-kippenhaasje", "name": "Kippenhaasjes", "brand": "", "k": 103.7, "c": 0, "p": 23, "f": 1.3, "portions": []},
+  {"id": "n-kipfilet", "name": "Kippenborst (kipfilet)", "brand": "", "k": 107.5, "c": 0, "p": 23.5, "f": 1.5, "portions": [], "alias": "kippenborst kip filet"},
+  {"id": "n-basmati-kant-en-klaar", "name": "Basmati rijst kant-en-klaar (microgolf)", "brand": "", "k": 149.4, "c": 30, "p": 3.3, "f": 1.8, "portions": [{"n": "zakje", "g": 250}], "alias": "rijst basmati boni microgolf"},
+  {"id": "n-cream-of-rice", "name": "Cream of rice", "brand": "Trained by GP", "k": 357, "c": 80, "p": 7, "f": 1, "portions": [], "alias": "rijstcreme rice"},
+  {"id": "n-kiwi-geel", "name": "Kiwi geel", "brand": "", "k": 62.7, "c": 14, "p": 1, "f": 0.3, "portions": [{"n": "stuk", "g": 90}], "alias": "kiwi gold"},
+  {"id": "n-appel", "name": "Appel", "brand": "", "k": 51.0, "c": 12, "p": 0.3, "f": 0.2, "portions": [{"n": "stuk", "g": 180}], "alias": "appel"},
+  {"id": "n-ananas", "name": "Ananas", "brand": "", "k": 50.5, "c": 12, "p": 0.4, "f": 0.1, "portions": [{"n": "pot", "g": 250}], "alias": "ananas pineapple"},
   {"id": "j283641", "name": "Abrikozenflap", "brand": "Jumbo", "k": 339.5, "c": 41.1, "p": 3.5, "f": 17.9, "portions": [{"n": "stuk", "g": 102.0}]},
   {"id": "j299512", "name": "Amandel croissant", "brand": "Jumbo", "k": 330.1, "c": 38.7, "p": 7.6, "f": 16.1, "portions": [{"n": "stuk", "g": 100.0}]},
   {"id": "j283602", "name": "Appelflap", "brand": "Jumbo", "k": 369.4, "c": 44.1, "p": 3.7, "f": 19.8, "portions": [{"n": "stuk", "g": 106.0}]},
@@ -126,3 +132,6 @@ const BUILTIN_FOODS = [
   {"id": "j494717", "name": "Volkoren desem baguette", "brand": "Jumbo", "k": 278.7, "c": 56.8, "p": 9.5, "f": 1.5, "portions": [{"n": "stuk", "g": 35.0}]},
   {"id": "j301057", "name": "Worstenbroodje (België)", "brand": "Jumbo", "k": 294.4, "c": 25.0, "p": 8.1, "f": 18.0, "portions": [{"n": "stuk", "g": 169.0}]}
 ];
+
+// Noah's standaard voedingsdag (december 2026): [voedingsmiddel-id, gram] per maaltijd.
+const STANDARD_DAY = {"m1": [["n-ei", 240], ["n-havermout", 80], ["n-esn-designer", 40], ["n-honing", 20], ["j722826", 80]], "m2": [["n-basmati-kant-en-klaar", 125], ["n-kipkalkoengehakt", 225], ["n-kiwi-geel", 90], ["n-appel", 180]], "m3": [["n-cream-of-rice", 30], ["n-esn-designer", 40], ["n-honing", 20], ["n-banaan", 125], ["n-ananas", 250]], "m4": [["n-kipfilet", 250], ["n-basmati-kant-en-klaar", 125]], "m5": [["n-kipfilet", 150], ["n-zoete-aardappel", 120], ["n-skyr", 250], ["j722826", 120]]};
