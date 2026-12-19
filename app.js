@@ -28,6 +28,7 @@ function defaultState() {
     training: null, // module Training: { schedule, types, exercises, workouts }; training.js vult het voorbeeldschema in
     cardio: [],     // module Cardio: [{ id, date, kind, level, min, extra, hr }]
     steps: {},      // { 'JJJJ-MM-DD': stappen }
+    supps: null,    // module Supplementen: { items, log, privateOn }; supplements.js vult het voorbeeldschema in
   };
 }
 
@@ -303,21 +304,74 @@ function pushRecent(id) {
 // ---------- Navigatie ----------
 // Modules (gewicht, later training, cardio, supplementen, gezondheid) registreren hier hun scherm.
 const MODULE_VIEWS = {};
-let tab = 'dag';
+// ---------- FORMA shell: merk, koppen, iconen ----------
+const BRAND = document.documentElement.dataset.brand === 'onyx' ? 'ONYX' : 'FORMA';
+const ICONS = {
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  fuel: '<path d="M12 3c3.5 4.5 6 7.7 6 10.8a6 6 0 0 1-12 0C6 10.7 8.5 7.5 12 3z"/>',
+  train: '<path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/>',
+  dose: '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/>',
+  phase: '<path d="M3 5h4v4h4v4h4v4h6"/>',
+  vital: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+};
+const icon = (n, size = 20) => `<svg class="ico" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+// Welke module hoort bij welk tabblad (bepaalt kleur en actieve knop onderaan).
+const TAB_MOD = { home: 'home', dag: 'fuel', week: 'fuel', goals: 'fuel', voeding: 'fuel', training: 'train', supps: 'dose', weight: 'phase', vital: 'vital', instellingen: 'home' };
+const MOD_NAME = { home: 'VANDAAG', fuel: 'FUEL', train: 'TRAIN', dose: 'DOSE', phase: 'PHASE', vital: 'VITAL' };
+
+// Kop van elk scherm: klein merk, grote titel, laserlijn eronder.
+function head(title, sub) {
+  const mod = TAB_MOD[tab] || 'home';
+  return `<header class="fx-head">
+      <div><div class="fx-brand">${BRAND}</div><h1 class="fx-title">${esc(title || MOD_NAME[mod])}</h1>${sub ? `<div class="fx-sub">${sub}</div>` : ''}</div>
+      <div class="fx-act">${mod !== 'home' ? `<span class="fx-mod">${icon(mod, 22)}</span>` : ''}<button class="fx-gear" data-go="instellingen" aria-label="Settings">${icon('gear', 20)}</button></div>
+    </header><div class="laser" aria-hidden="true"></div>`;
+}
+// Subnavigatie binnen FUEL.
+function fuelNav() {
+  return `<nav class="seg fx-subnav">${[['dag', 'Diary'], ['week', 'Week'], ['goals', 'Goals'], ['voeding', 'Foods']].map(([t, l]) => `<button data-go="${t}" class="${tab === t ? 'active' : ''}">${l}</button>`).join('')}</nav>`;
+}
+
+// Voedingsdoel van een dag. Tijdens de cut volgt het automatisch PHASE (blok + check-in) en TRAIN (high/low carb).
+function phaseGoalsOn(k) {
+  return state.phaseGoals !== false && typeof cutWeek === 'function' && cutWeek(k) >= 1 && cutWeek(k) <= 20;
+}
+function dayGoals(k) {
+  if (phaseGoalsOn(k)) {
+    if (typeof carbTypeForDate === 'function') { const ct = carbTypeForDate(k); return { c: ct.c, p: ct.p, f: ct.f, k: ct.kcal, src: 'phase', carb: ct.type }; }
+    const p = currentPlan(k); return { c: p.c, p: p.p, f: p.f, k: p.k, src: 'phase' };
+  }
+  const g = { ...state.targets };
+  if (!g.k) g.k = 4 * (g.c || 0) + 4 * (g.p || 0) + 9 * (g.f || 0);
+  return g;
+}
+
+let tab = 'home';
 let cur = todayKey();
 let weekOffset = 0;
 
-document.querySelectorAll('.tabbar button').forEach(b => {
-  b.addEventListener('click', () => {
-    tab = b.dataset.tab;
-    if (tab === 'week') weekOffset = 0;
-    render();
-    window.scrollTo(0, 0);
-  });
+function go(t) {
+  tab = t;
+  if (tab === 'week') weekOffset = 0;
+  render();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabbar button').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+// Knoppen met data-go (tegels, subnavigatie, tandwiel) openen een ander scherm.
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-go]');
+  if (!el || el.closest('.sheet')) return;
+  if (el.dataset.day) cur = el.dataset.day;
+  go(el.dataset.go);
 });
 
 function render() {
-  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const mod = TAB_MOD[tab] || 'home';
+  document.body.dataset.mod = mod;
+  document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', TAB_MOD[b.dataset.tab] === mod && tab !== 'instellingen'));
+  const tc = { home: '#0a0a0a', fuel: '#17140e', train: '#0d1118', dose: '#121018', phase: '#00463c', vital: '#180f0e' }[mod];
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = tc;
   if (tab === 'dag') renderDag();
   else if (tab === 'week') renderWeek();
   else if (tab === 'voeding') renderVoeding();
@@ -337,12 +391,12 @@ function bar(val, goal, color, share) {
 
 function renderDag() {
   const t = dayTotals(cur);
-  const g = { ...state.targets };
-  if (!g.k) g.k = 4 * (g.c || 0) + 4 * (g.p || 0) + 9 * (g.f || 0);
+  const g = dayGoals(cur);
   const kcalRest = g.k ? g.k - t.k : null;
 
   let html = `
-    <div class="brand"><img src="icons/header-steak.png" alt=""><span><b>NT</b>rition</span></div>
+    ${head('FUEL')}
+    ${fuelNav()}
     <div class="datebar">
       <button class="iconbtn" data-act="prevday" aria-label="Previous day">‹</button>
       <div class="label">
@@ -363,7 +417,8 @@ function renderDag() {
         </div>
       </div>
       ${g.k ? `<div class="kcal-left ${kcalRest < 0 ? 'over' : ''}">${kcalRest < 0 ? fmt(-kcalRest) + ' kcal over goal' : fmt(kcalRest) + ' kcal left'} of ${fmt(g.k)} kcal</div>`
-        : `<button class="btn block" data-act="gotogoals" style="margin-top:12px">🎯 Set your goals</button>`}
+        : `<button class="btn block" data-act="gotogoals" style="margin-top:12px">Set your goals</button>`}
+      ${g.src === 'phase' ? `<div class="fx-link small"><span class="fx-dot phase"></span>Goal from PHASE · week ${cutWeek(cur)}${g.carb ? ` · <b>${g.carb === 'high' ? 'High' : 'Low'} carb</b> (TRAIN)` : ''}</div>` : ''}
     </div>`;
 
   for (const m of MEALS.slice(0, visibleMeals(cur))) {
@@ -547,6 +602,8 @@ view.addEventListener('click', e => {
   else if (act === 'newfood') openFoodEditor(null);
   else if (act === 'editfood') openFoodEditor(getFood(el.dataset.id));
   else if (act === 'gotogoals') { tab = 'goals'; render(); window.scrollTo(0, 0); }
+  else if (act === 'phaseoff') { state.phaseGoals = false; save(); render(); }
+  else if (act === 'phaseon') { delete state.phaseGoals; save(); render(); }
   else if (act === 'cleargoals') { state.targets = { k: 0, c: 0, p: 0, f: 0 }; save(); render(); toast('Goals cleared'); }
   else if (act === 'export') exportData();
   else if (act === 'import') $('#importfile').click();
@@ -789,13 +846,14 @@ function openCopy(meal) {
 }
 
 // ---------- Week ----------
+const sum0 = a => a.reduce((x, y) => x + y, 0);
 function renderWeek() {
   const base = keyToDate(addDays(cur, weekOffset * 7));
   const dow = (base.getDay() + 6) % 7; // maandag = 0
   const monday = addDays(dateKey(base), -dow);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const g = state.targets;
-  const rows = days.map(k => ({ k, t: dayTotals(k), has: dayHasEntries(k) }));
+  const rows = days.map(k => ({ k, t: dayTotals(k), has: dayHasEntries(k), g: dayGoals(k) }));
+  const g = ['k', 'c', 'p', 'f'].reduce((o, m) => (o[m] = Math.round(sum0(rows.map(r => r.g[m] || 0)) / 7), o), {});
   const logged = rows.filter(r => r.has);
   const avg = sum(logged.map(r => r.t));
   const n = logged.length || 1;
@@ -805,6 +863,8 @@ function renderWeek() {
   const cls = (v, goal) => (goal && v > goal * 1.0001 ? 'over' : '');
 
   view.innerHTML = `
+    ${head('FUEL')}
+    ${fuelNav()}
     <div class="datebar">
       <button class="iconbtn" data-act="prevweek" aria-label="Previous week">‹</button>
       <div class="label"><strong>Week</strong><span class="muted small">${longDate(days[0])} – ${longDate(days[6])}</span></div>
@@ -816,7 +876,7 @@ function renderWeek() {
       <div class="chart">
         ${g.k ? `<div class="goal" style="bottom:${20 + (g.k / maxK) * 120}px"></div>` : ''}
         ${rows.map(r => `<div class="col" data-act="gotoday" data-day="${r.k}">
-          <div class="b ${cls(r.t.k, g.k)}" style="height:${(r.t.k / maxK) * 120}px"></div>
+          <div class="b ${cls(r.t.k, r.g.k)}" style="height:${(r.t.k / maxK) * 120}px"></div>
           <div class="d">${short(r.k)}</div></div>`).join('')}
       </div>
     </div>
@@ -827,10 +887,10 @@ function renderWeek() {
         <tbody>
           ${rows.map(r => `<tr class="${r.k === todayKey() ? 'today' : ''}" data-act="gotoday" data-day="${r.k}">
             <td>${short(r.k)} ${keyToDate(r.k).getDate()}/${keyToDate(r.k).getMonth() + 1}</td>
-            <td class="${cls(r.t.k, g.k)}">${r.has ? fmt(r.t.k) : '–'}</td>
-            <td class="${cls(r.t.c, g.c)}">${r.has ? fmt(r.t.c) : '–'}</td>
+            <td class="${cls(r.t.k, r.g.k)}">${r.has ? fmt(r.t.k) : '–'}</td>
+            <td class="${cls(r.t.c, r.g.c)}">${r.has ? fmt(r.t.c) : '–'}</td>
             <td>${r.has ? fmt(r.t.p) : '–'}</td>
-            <td class="${cls(r.t.f, g.f)}">${r.has ? fmt(r.t.f) : '–'}</td>
+            <td class="${cls(r.t.f, r.g.f)}">${r.has ? fmt(r.t.f) : '–'}</td>
           </tr>`).join('')}
           <tr class="avg"><td>Average*</td><td>${fmt(avg.k / n)}</td><td>${fmt(avg.c / n)}</td><td>${fmt(avg.p / n)}</td><td>${fmt(avg.f / n)}</td></tr>
           ${g.k || g.c || g.p || g.f ? `<tr class="avg muted"><td>Goal</td><td>${fmt(g.k)}</td><td>${fmt(g.c)}</td><td>${fmt(g.p)}</td><td>${fmt(g.f)}</td></tr>` : ''}
@@ -844,7 +904,8 @@ function renderWeek() {
 let foodQuery = '';
 function renderVoeding() {
   view.innerHTML = `
-    <h1>Foods</h1>
+    ${head('FUEL')}
+    ${fuelNav()}
     <input class="search" id="fq" type="search" placeholder="Search…" value="${esc(foodQuery)}" autocomplete="off">
     <div style="margin:10px 0"><button class="btn primary block" data-act="newfood">+ New food</button></div>
     <div class="card" style="padding-top:2px;padding-bottom:2px"><ul class="list" id="flist"></ul></div>`;
@@ -958,7 +1019,7 @@ function renderInstellingen() {
   const v = x => (x ? fmt(x, 1) : '');
   const nLogged = Object.keys(state.log).filter(dayHasEntries).length;
   view.innerHTML = `
-    <h1>Settings</h1>
+    ${head('SETTINGS')}
     <div class="card">
       <h2>Backup</h2>
       <p class="muted small">Your data is stored on this device only (${nLogged} ${nLogged === 1 ? 'day' : 'days'} logged, ${Object.keys(state.foods).length} custom/edited foods). Save a backup now and then, for example before switching phones.</p>
@@ -968,7 +1029,20 @@ function renderInstellingen() {
       </div>
       <input type="file" id="importfile" accept="application/json,.json" class="hidden">
     </div>
-    <p class="muted small" style="text-align:center">NTrition v0.7 · ${BUILTIN_FOODS.length} built-in foods</p>`;
+    <div class="card fx-set">
+      <h2>Two versions</h2>
+      <p class="muted small">Same app and features, two looks. Each one can be added to your home screen on its own (Safari › Share › Add to Home Screen). Data is stored per installed app, so move it with Save backup / Restore backup.</p>
+      <div class="meal-actions">
+        <a class="btn grow" style="text-align:center;text-decoration:none;line-height:24px" href="${BRAND === 'ONYX' ? '../' : './'}">FORMA</a>
+        <a class="btn grow" style="text-align:center;text-decoration:none;line-height:24px" href="${BRAND === 'ONYX' ? './' : 'onyx/'}">ONYX</a>
+      </div>
+    </div>
+    <div class="card fx-set">
+      <h2>Linked goals</h2>
+      <p class="muted small">During the cut (1 Feb – 20 Jun 2027) your daily food goal comes from PHASE (block and check-in changes) and TRAIN (high or low carb day).</p>
+      <button class="btn block" data-act="${state.phaseGoals === false ? 'phaseon' : 'phaseoff'}">${state.phaseGoals === false ? 'Turn linked goals on' : 'Use my manual goals instead'}</button>
+    </div>
+    <p class="muted small" style="text-align:center">${BRAND} v1.0 · ${BUILTIN_FOODS.length} built-in foods</p>`;
 
   $('#importfile').addEventListener('change', importData);
 }
@@ -990,7 +1064,9 @@ function renderGoals() {
     return vals.sort((a, b) => a - b).map(v => `<option value="${v}" ${v === (g[m.key] || 0) ? 'selected' : ''}>${v} g</option>`).join('');
   };
   view.innerHTML = `
-    <h1>🎯 Goals</h1>
+    ${head('FUEL')}
+    ${fuelNav()}
+    ${phaseGoalsOn(todayKey()) ? `<div class="card fx-note"><b>Your daily goals come from PHASE now.</b> Week ${cutWeek(todayKey())} of the cut sets kcal and macros; TRAIN decides high or low carb. These manual goals are used outside the cut. <button class="btn ghost" data-act="phaseoff">Use manual goals instead</button></div>` : state.phaseGoals === false ? `<div class="card fx-note">Manual goals are on, also during the cut. <button class="btn ghost" data-act="phaseon">Let PHASE set my goals</button></div>` : ''}
     <div class="card goal-total">
       <div class="muted small">Daily calorie goal</div>
       <div><span class="kcal-big" id="gk">0</span> <span class="muted">kcal</span></div>
@@ -1077,7 +1153,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-render();
+// Pas tekenen als alle modules geladen zijn.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else setTimeout(render);
 
 if ('serviceWorker' in navigator) {
   // Komt er een nieuwe versie binnen, laad dan één keer opnieuw zodat je meteen de update ziet.
@@ -1086,5 +1163,5 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController && !reloaded) { reloaded = true; location.reload(); }
   });
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.register(BRAND === 'ONYX' ? '../sw.js' : 'sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }

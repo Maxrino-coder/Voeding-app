@@ -2,7 +2,7 @@
 // ---------- Module Gewicht: wegen, trendgrafiek, verwachte lijn en wekelijkse check-in ----------
 // Gegevens: state.weights = { 'JJJJ-MM-DD': kg }, state.cut = { startKg, adj: [{ date, type }] }
 
-const W_GREEN = '#3ddc84';
+const W_GREEN = '#c6f36b';
 let wRange = '1m';
 
 function wState() {
@@ -118,8 +118,7 @@ function renderWeight() {
   const plan = currentPlan(before ? CUT.start : today);
 
   view.innerHTML = `
-    <div class="brand"><img src="icons/header-steak.png" alt=""><span><b>NT</b>rition</span></div>
-    <h1 class="w-title">Weight</h1>
+    ${head('PHASE', 'Phase 01 · Cut')}
 
     <div class="card w-entry">
       <div class="muted small">${todayW ? 'Today, ' + weekday(today) : 'Weigh in today, ' + weekday(today)}</div>
@@ -165,6 +164,7 @@ function renderWeight() {
       <h2>${ci.title}</h2>
       <p>${ci.text}</p>
       ${ci.avg != null ? `<div class="w-cmp small"><span>Your average <b>${fmtKg(ci.avg)}</b></span><span>Line <b>${fmtKg(ci.line)}</b></span><span>Diff <b>${ci.diff > 0 ? '+' : ''}${fmtKg(ci.diff)}</b></span></div>` : ''}
+      ${ci.action === 'cardio+' && typeof vCardioOk === 'function' && !vCardioOk().ok ? `<div class="fx-warn small"><b>VITAL:</b> ${esc(vCardioOk().why)} Check heart and blood pressure before you add cardio. <button class="btn ghost" data-go="vital">Open VITAL</button></div>` : ''}
       ${ci.action ? (applied ? `<div class="w-done">✓ Applied</div>` : `<button class="btn primary block" data-w="apply" data-mon="${ci.mon}" data-type="${ci.action}">I'll do this, apply it</button>`) : ''}
     </div>` : ''}
 

@@ -1,21 +1,33 @@
 // Bewaart de app op het toestel zodat ze ook zonder internet werkt.
 // Verhoog VERSION bij elke wijziging zodat telefoons de nieuwe versie ophalen.
-const VERSION = 'v15';
+const VERSION = 'v17';
 const CACHE = 'voeding-' + VERSION;
 const FILES = [
   './',
   'index.html',
   'style.css',
+  'forma.css',
   'app.js',
+  'foods.js',
   'cutplan.js',
   'weight.js',
   'training.js',
-  'foods.js',
+  'supplements.js',
+  'vital.js',
+  'home.js',
   'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/apple-touch-icon.png',
-  'icons/header-steak.png',
+  'onyx/',
+  'onyx/index.html',
+  'onyx/manifest.webmanifest',
+  'fonts/michroma-latin.woff2',
+  'fonts/syncopate-latin.woff2',
+  'fonts/inter-latin.woff2',
+  'icons/forma-180.png',
+  'icons/forma-192.png',
+  'icons/forma-512.png',
+  'icons/onyx-180.png',
+  'icons/onyx-192.png',
+  'icons/onyx-512.png',
 ];
 
 self.addEventListener('install', e => {
@@ -44,6 +56,6 @@ self.addEventListener('fetch', e => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./')))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match(e.request.url.includes('/onyx/') ? 'onyx/' : './')))
   );
 });
