@@ -20,7 +20,7 @@ let tSub = 'today';
 let tDay = todayKey();
 let cKind = null;
 
-// Voorbeeldschema tot Noah zijn eigen schema invult. Bovenlichaam staat op pauze (linkerarm).
+// Noah's eigen weekschema. Bovenlichaam staat op pauze (linkerarm).
 function defaultTraining() {
   const ex = {}, types = [];
   const add = (id, name, list) => {
@@ -31,13 +31,20 @@ function defaultTraining() {
       return exId;
     }) });
   };
-  add('legs', 'Legs', [['Hack squat'], ['Leg press'], ['Leg extension'], ['Lying leg curl'], ['Standing calf raise']]);
-  // Noah's Push A (power building), 19 dec 2026.
+  // Noah's week (19 dec 2026). 1 = on pause for the left arm (also heavy grip work like deadlifts and RDLs).
   add('push-a', 'Push A', [['Smith flat bench press', 1, '3–4 × 8–12'], ['Smith incline bench press (30°)', 1], ['Dip machine (chest)', 1], ['Fly machine', 1],
     ['Seated dumbbell lateral raise', 1], ['EZ-bar overhead triceps extension (bench 60°)', 1], ['Reverse-grip V-bar pushdown', 1], ['Dip machine (triceps, upstairs)', 1]]);
-  add('pull', 'Pull', [['Lat pulldown', 1], ['Seated cable row', 1], ['Rear delt fly', 1], ['Biceps curl', 1]]);
+  add('pull', 'Pull', [['Barbell bent-over row (heavy)', 1], ['Deadlift', 1], ['Underhand-grip machine row', 1], ['Bent-over cable rope pullover', 1],
+    ['Seated dumbbell curl (bench 60–70°)', 1]]);
+  add('legs-a', 'Legs A', [['Single-leg leg extension'], ['Pendulum squat (heavy)'], ['Hack squat or leg press'], ['Lying hamstring curl'],
+    ['Smith RDL (heavy, 30 cm deficit)', 1], ['Hip abduction'], ['Hip adduction'], ['Seated calf raise']]);
+  add('upper', 'Upper', [['Upper chest fly machine', 1], ['Incline chest press machine', 1], ['Flat chest press machine', 1], ['Single-arm lat pulldown', 1],
+    ['Reverse-grip lat pulldown', 1], ['Underhand-grip machine row', 1], ['Bent-over cable rope pullover', 1], ['Seated dumbbell curl (bench 60–70°)', 1],
+    ['EZ-bar behind-the-neck extension', 1], ['Rear delt fly machine', 1], ['Seated dumbbell lateral raise', 1]]);
+  add('legs-b', 'Legs B', [['Lying hamstring curl'], ['Seated hamstring curl'], ['Smith RDL (heavy, 30 cm deficit)', 1], ['Single-leg leg extension'],
+    ['Pendulum squat (heavy)'], ['Leg press'], ['Hip abduction'], ['Hip adduction'], ['Calf raise']]);
   const s = t => ({ type: t, carb: 'auto' });
-  return { schedule: [s('push-a'), s('pull'), s('legs'), s('rest'), s('push-a'), s('legs'), s('rest')], types, exercises: ex, workouts: {}, example: true };
+  return { schedule: [s('push-a'), s('pull'), s('rest'), s('legs-a'), s('upper'), s('legs-b'), s('rest')], types, exercises: ex, workouts: {} };
 }
 
 function tState() {
