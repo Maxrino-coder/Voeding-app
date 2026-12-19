@@ -9,17 +9,17 @@
 // Persoonlijke middelen staan NOOIT in deze code (de repo is publiek); die komen enkel op het toestel.
 
 const SP_SLOTS = [
-  { id: 'morning', name: 'Morning', icon: '🌅' },
-  { id: 'pre', name: 'Pre-workout', icon: '⚡' },
-  { id: 'intra', name: 'Intra-workout', icon: '💧' },
-  { id: 'post', name: 'Post-workout', icon: '✅' },
-  { id: 'evening', name: 'Evening', icon: '🌙' },
-  { id: 'bed', name: 'Before bed', icon: '😴' },
+  { id: 'morning', name: 'Morning',  icon: '' },
+  { id: 'pre', name: 'Pre-workout',  icon: '' },
+  { id: 'intra', name: 'Intra-workout',  icon: '' },
+  { id: 'post', name: 'Post-workout',  icon: '' },
+  { id: 'evening', name: 'Evening',  icon: '' },
+  { id: 'bed', name: 'Before bed',  icon: '' },
 ];
 const SP_CATS = [
   { id: 'supp', name: 'Supplements' },
   { id: 'med', name: 'Medication' },
-  { id: 'private', name: '🔒 Private' },
+  { id: 'private', name: 'Private' },
 ];
 const SP_STATUS = [['active', 'Active'], ['planned', 'Planned'], ['paused', 'Paused']];
 const SP_UNITS = ['serving', 'g', 'mg', 'mcg', 'IU', 'ml', 'caps', 'tab'];
@@ -133,7 +133,7 @@ function spNextSite(it, beforeK) {
 function renderSupps() {
   sState();
   view.innerHTML = `
-    <div class="brand"><img src="icons/header-steak.png" alt=""><span><b>NT</b> Supps</span></div>
+    ${head('DOSE')}
     <div class="seg">
       ${[['today', 'Today'], ['schedule', 'Schedule'], ['week', 'Week'], ['info', 'Info']].map(([v, l]) => `<button data-sp="sub" data-v="${v}" class="${spSub === v ? 'active' : ''}">${l}</button>`).join('')}
     </div>
@@ -157,12 +157,12 @@ function spToday() {
     </div>
     <div class="card sp-prog">
       <div class="sp-progrow"><b>${done} / ${all.length} taken</b><span class="muted small">${all.length ? Math.round((done / all.length) * 100) : 0}%</span></div>
-      <div class="bar"><span style="width:${all.length ? (done / all.length) * 100 : 0}%;background:#3ddc84"></span></div>
+      <div class="bar"><span style="width:${all.length ? (done / all.length) * 100 : 0}%;background:var(--acc)"></span></div>
     </div>
     ${groups.length ? groups.map(({ sl, items }) => {
       const allDone = items.every(it => log[it.id]);
       return `<div class="card">
-        <div class="sp-slothead"><h2>${sl.icon} ${sl.name}</h2>
+        <div class="sp-slothead"><h2>${sl.name}</h2>
           ${items.length > 1 ? `<button class="sp-mini" data-sp="all" data-slot="${sl.id}">${allDone ? 'Undo all' : 'Take all'}</button>` : ''}</div>
         <ul class="list sp-list">${items.map(it => spRow(it, k, log[it.id])).join('')}</ul>
       </div>`;
@@ -174,7 +174,7 @@ function spRow(it, k, e) {
   return `<li class="sp-item ${it.cat === 'private' ? 'priv' : ''}">
     <button class="t-check ${e ? 'on' : ''}" data-sp="take" data-id="${it.id}" aria-label="Taken: ${esc(it.name)}">✓</button>
     <div class="f-main" data-sp="edit" data-id="${it.id}">
-      <div class="f-name">${it.cat === 'private' ? '🔒 ' : ''}${esc(it.name)}</div>
+      <div class="f-name">${it.cat === 'private' ? '<span class="sp-lock">Private</span> ' : ''}${esc(it.name)}</div>
       <div class="f-sub">${esc([it.brand, e && e.at ? 'taken ' + e.at : ''].filter(Boolean).join(' · '))}</div>
     </div>
     <div class="sp-right">
@@ -201,11 +201,11 @@ function spSchedule() {
     <button class="btn primary block" data-sp="new">+ Add item</button>
     <div class="card sp-gap">
       <h2>For your doctor</h2>
-      <p class="muted small">A clear list of everything you take, with dose, how often and since when. ${s.privateOn ? 'Includes the 🔒 private section.' : ''}</p>
+      <p class="muted small">A clear list of everything you take, with dose, how often and since when. ${s.privateOn ? 'Includes the private section.' : ''}</p>
       <button class="btn block" data-sp="doctor">Show list for doctor</button>
     </div>
     <div class="card">
-      <div class="sp-toggle"><div><h2>🔒 Private section</h2><p class="muted small">For hormones and other compounds. Off by default; only on this phone.</p></div>
+      <div class="sp-toggle"><div><h2>Private section</h2><p class="muted small">For hormones and other compounds. Off by default; only on this phone.</p></div>
         <button class="sp-switch ${s.privateOn ? 'on' : ''}" data-sp="private" aria-label="Private section">${s.privateOn ? 'On' : 'Off'}</button></div>
       <div class="meal-actions"><button class="btn grow" data-sp="import">Import items</button></div>
       <input type="file" id="spfile" accept="application/json,.json" class="hidden">
@@ -224,7 +224,7 @@ function spWeekView() {
       if (d && k <= todayKey()) { due++; if (t) hit++; }
       return `<i class="sp-dot ${t ? 'on' : d ? (k <= todayKey() ? 'miss' : 'due') : ''}"></i>`;
     }).join('');
-    return `<span class="sp-gname">${it.cat === 'private' ? '🔒 ' : ''}${esc(it.name)}</span>${cells}`;
+    return `<span class="sp-gname">${it.cat === 'private' ? '<span class="sp-lock">Private</span> ' : ''}${esc(it.name)}</span>${cells}`;
   }).join('');
   const totals = items.map(it => {
     const sum = days.reduce((a, k) => { const e = (s.log[k] || {})[it.id]; return a + (e ? e.dose || 0 : 0); }, 0);
@@ -242,7 +242,7 @@ function spWeekView() {
       <p class="muted small sp-legend"><i class="sp-dot on"></i> taken <i class="sp-dot miss"></i> missed <i class="sp-dot due"></i> planned</p>` : '<p class="muted">Nothing scheduled this week.</p>'}
     </div>
     <div class="card"><div class="sp-progrow"><h2>On schedule</h2><b>${pct == null ? '–' : pct + '%'}</b></div>
-      <div class="bar"><span style="width:${pct || 0}%;background:#3ddc84"></span></div>
+      <div class="bar"><span style="width:${pct || 0}%;background:var(--acc)"></span></div>
       <p class="muted small">${due ? `${hit} of ${due} planned doses taken so far.` : 'No planned doses yet this week.'}</p></div>
     ${totals ? `<div class="card"><h2>Total this week</h2><ul class="list sp-tot">${totals}</ul></div>` : ''}`;
 }

@@ -130,7 +130,7 @@ function cardioWeek(k) {
 function renderTraining() {
   tState();
   view.innerHTML = `
-    <div class="brand"><img src="icons/header-steak.png" alt=""><span><b>NT</b>raining</span></div>
+    ${head('TRAIN')}
     <div class="seg t-seg">
       ${[['today', 'Workout'], ['schedule', 'Schedule'], ['cardio', 'Cardio']].map(([v, l]) => `<button data-t="sub" data-v="${v}" class="${tSub === v ? 'active' : ''}">${l}</button>`).join('')}
     </div>
@@ -278,7 +278,7 @@ function tCardio() {
     </div>
     <div class="card">
       <div class="t-steps"><h2>Steps today</h2><span class="muted">${fmt(steps)} / ${fmt(STEP_GOAL)}</span></div>
-      <div class="split"><span style="width:${Math.min(100, steps / STEP_GOAL * 100)}%;background:#3ddc84"></span></div>
+      <div class="split"><span style="width:${Math.min(100, steps / STEP_GOAL * 100)}%;background:var(--acc)"></span></div>
       <div class="w-input-row t-stepin"><input id="steps" type="text" inputmode="numeric" placeholder="Steps from your phone" aria-label="Steps today"><button class="btn primary" data-t="savesteps">Save</button></div>
     </div>
     <div class="card"><h2>Recent</h2>${last.length ? `<ul class="list">${last.slice(0, 15).map(cardioLi).join('')}</ul>` : '<p class="muted">No cardio logged yet.</p>'}</div>`;

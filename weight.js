@@ -2,7 +2,7 @@
 // ---------- Module Gewicht: wegen, trendgrafiek, verwachte lijn en wekelijkse check-in ----------
 // Gegevens: state.weights = { 'JJJJ-MM-DD': kg }, state.cut = { startKg, adj: [{ date, type }] }
 
-const W_GREEN = '#3ddc84';
+const W_GREEN = '#c6f36b';
 let wRange = '1m';
 
 function wState() {
@@ -118,8 +118,7 @@ function renderWeight() {
   const plan = currentPlan(before ? CUT.start : today);
 
   view.innerHTML = `
-    <div class="brand"><img src="icons/header-steak.png" alt=""><span><b>NT</b>rition</span></div>
-    <h1 class="w-title">Weight</h1>
+    ${head('PHASE', 'Phase 01 · Cut')}
 
     <div class="card w-entry">
       <div class="muted small">${todayW ? 'Today, ' + weekday(today) : 'Weigh in today, ' + weekday(today)}</div>
