@@ -1,12 +1,14 @@
 // Bewaart de app op het toestel zodat ze ook zonder internet werkt.
 // Verhoog VERSION bij elke wijziging zodat telefoons de nieuwe versie ophalen.
-const VERSION = 'v13';
+const VERSION = 'v14';
 const CACHE = 'voeding-' + VERSION;
 const FILES = [
   './',
   'index.html',
   'style.css',
   'app.js',
+  'cutplan.js',
+  'weight.js',
   'foods.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

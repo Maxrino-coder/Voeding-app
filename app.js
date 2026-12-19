@@ -22,6 +22,8 @@ function defaultState() {
     favs: [...MY_FOODS],
     favsSeeded: true,
     targets: { k: 0, c: 0, p: 0, f: 0 },
+    weights: {},    // { 'JJJJ-MM-DD': kg }  (module Gewicht)
+    cut: { startKg: null, adj: [] }, // cutplan: echt startgewicht en bijsturingen van de check-in
   };
 }
 
@@ -290,6 +292,8 @@ function pushRecent(id) {
 }
 
 // ---------- Navigatie ----------
+// Modules (gewicht, later training, cardio, supplementen, gezondheid) registreren hier hun scherm.
+const MODULE_VIEWS = {};
 let tab = 'dag';
 let cur = todayKey();
 let weekOffset = 0;
@@ -309,6 +313,7 @@ function render() {
   else if (tab === 'week') renderWeek();
   else if (tab === 'voeding') renderVoeding();
   else if (tab === 'goals') renderGoals();
+  else if (MODULE_VIEWS[tab]) MODULE_VIEWS[tab]();
   else renderInstellingen();
 }
 
@@ -933,7 +938,7 @@ function renderInstellingen() {
       </div>
       <input type="file" id="importfile" accept="application/json,.json" class="hidden">
     </div>
-    <p class="muted small" style="text-align:center">NTrition v0.5.5 · ${BUILTIN_FOODS.length} built-in foods</p>`;
+    <p class="muted small" style="text-align:center">NTrition v0.6 · ${BUILTIN_FOODS.length} built-in foods</p>`;
 
   $('#importfile').addEventListener('change', importData);
 }
