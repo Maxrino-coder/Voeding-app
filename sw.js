@@ -1,6 +1,6 @@
 // Bewaart de app op het toestel zodat ze ook zonder internet werkt.
 // Verhoog VERSION bij elke wijziging zodat telefoons de nieuwe versie ophalen.
-const VERSION = 'v14';
+const VERSION = 'v14b';
 const CACHE = 'voeding-' + VERSION;
 const FILES = [
   './',

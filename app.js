@@ -21,6 +21,7 @@ function defaultState() {
     recent: [],
     favs: [...MY_FOODS],
     favsSeeded: true,
+    favsSeeded2: true,
     targets: { k: 0, c: 0, p: 0, f: 0 },
     weights: {},    // { 'JJJJ-MM-DD': kg }  (module Gewicht)
     cut: { startKg: null, adj: [] }, // cutplan: echt startgewicht en bijsturingen van de check-in
@@ -50,6 +51,11 @@ function migrate(st) {
     const mine = MY_FOODS;
     st.favs = [...st.favs, ...mine.filter(id => !st.favs.includes(id))];
     st.favsSeeded = true;
+  }
+  // Nieuwe vaste voedingsmiddelen uit de standaarddag (dec 2026) eenmalig als favoriet.
+  if (!st.favsSeeded2) {
+    st.favs = [...st.favs, ...MY_FOODS.filter(id => !st.favs.includes(id))];
+    st.favsSeeded2 = true;
   }
   return st;
 }
@@ -390,6 +396,8 @@ function renderDag() {
   }
   if (dayHasEntries(cur)) {
     html += `<button class="btn ghost block" data-act="copyday">Copy whole day to…</button>`;
+  } else if (typeof STANDARD_DAY !== 'undefined') {
+    html += `<button class="btn block" data-act="stdday">Fill with my standard day</button>`;
   }
   view.innerHTML = html;
 
@@ -529,6 +537,7 @@ view.addEventListener('click', e => {
   else if (act === 'addmeal') { extraMeals[cur] = visibleMeals(cur) + 1; render(); }
   else if (act === 'copymeal') openCopy(el.dataset.meal);
   else if (act === 'copyday') openCopy(null);
+  else if (act === 'stdday') fillStandardDay(cur);
   else if (act === 'prevweek') { weekOffset--; render(); }
   else if (act === 'nextweek') { weekOffset++; render(); }
   else if (act === 'gotoday') { cur = el.dataset.day; tab = 'dag'; render(); window.scrollTo(0, 0); }
@@ -539,6 +548,24 @@ view.addEventListener('click', e => {
   else if (act === 'export') exportData();
   else if (act === 'import') $('#importfile').click();
 });
+
+// Vul een lege dag met de standaarddag (Meal 1-5). Daarna kan je elk item gewoon aanpassen.
+function fillStandardDay(k) {
+  const day = dayLog(k, true);
+  for (const [meal, items] of Object.entries(STANDARD_DAY)) {
+    for (const [id, g] of items) {
+      const f = getFood(id);
+      if (!f) continue;
+      const portion = (f.portions || []).find(p => Math.abs(g / p.g - Math.round(g / p.g)) < 1e-9 && g >= p.g);
+      const unit = portion ? { n: portion.n, g: portion.g } : { n: 'g', g: 1 };
+      (day[meal] = day[meal] || []).push({
+        id: uid('e'), foodId: f.id, name: f.name, brand: f.brand || '',
+        per: { k: f.k, c: f.c, p: f.p, f: f.f }, qty: g / unit.g, unit: unit.n, ug: unit.g,
+      });
+    }
+  }
+  save(); render(); toast('Standard day added');
+}
 
 // ---------- Sheet (volledig scherm) ----------
 let sheetCleanup = null;
@@ -938,7 +965,7 @@ function renderInstellingen() {
       </div>
       <input type="file" id="importfile" accept="application/json,.json" class="hidden">
     </div>
-    <p class="muted small" style="text-align:center">NTrition v0.6 · ${BUILTIN_FOODS.length} built-in foods</p>`;
+    <p class="muted small" style="text-align:center">NTrition v0.6.1 · ${BUILTIN_FOODS.length} built-in foods</p>`;
 
   $('#importfile').addEventListener('change', importData);
 }
