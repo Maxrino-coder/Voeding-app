@@ -331,3 +331,4 @@ h1, h2, .kcal-big, .e-kcal, .macro .val, .preview .v { font-weight: 800; }
 .t-mini.on { background: var(--danger); color: #102349; border-color: var(--danger); font-weight: 700; }
 .t-mini.del { color: var(--danger); }
 .t-stepin input, .sheet .w-input-row input { font-size: 18px; font-weight: 600; padding: 10px 12px; }
+.t-target { margin: -4px 0 6px; }

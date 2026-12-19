@@ -2,7 +2,7 @@
 // ---------- Module Training + Cardio (NTraining) ----------
 // Gegevens:
 //   state.training = { schedule: [7 × { type, carb }], types: [{ id, name, ex: [exId] }],
-//                      exercises: { exId: { name, paused } }, workouts: { 'JJJJ-MM-DD': { type, ex: [{ id, sets: [{ kg, reps, done }] }] } } }
+//                      exercises: { exId: { name, paused, target? } }, workouts: { 'JJJJ-MM-DD': { type, ex: [{ id, sets: [{ kg, reps, done }] }] } } }
 //   state.cardio = [{ id, date, kind, level, min, extra, hr }]
 //   state.steps = { 'JJJJ-MM-DD': aantal }
 // schedule[0] = maandag … schedule[6] = zondag. carb: 'auto' | 'high' | 'low'.
@@ -24,17 +24,20 @@ let cKind = null;
 function defaultTraining() {
   const ex = {}, types = [];
   const add = (id, name, list) => {
-    types.push({ id, name, ex: list.map(([n, paused]) => {
+    types.push({ id, name, ex: list.map(([n, paused, target]) => {
       const exId = 'x-' + norm(n).replace(/[^a-z0-9]+/g, '-');
       ex[exId] = { name: n, paused: !!paused };
+      if (target) ex[exId].target = target;
       return exId;
     }) });
   };
   add('legs', 'Legs', [['Hack squat'], ['Leg press'], ['Leg extension'], ['Lying leg curl'], ['Standing calf raise']]);
-  add('push', 'Push', [['Incline chest press', 1], ['Machine shoulder press', 1], ['Pec deck', 1], ['Lateral raise', 1], ['Triceps pushdown', 1]]);
+  // Noah's Push A (power building), 19 dec 2026.
+  add('push-a', 'Push A', [['Smith flat bench press', 1, '3–4 × 8–12'], ['Smith incline bench press (30°)', 1], ['Dip machine (chest)', 1], ['Fly machine', 1],
+    ['Seated dumbbell lateral raise', 1], ['EZ-bar overhead triceps extension (bench 60°)', 1], ['Reverse-grip V-bar pushdown', 1], ['Dip machine (triceps, upstairs)', 1]]);
   add('pull', 'Pull', [['Lat pulldown', 1], ['Seated cable row', 1], ['Rear delt fly', 1], ['Biceps curl', 1]]);
   const s = t => ({ type: t, carb: 'auto' });
-  return { schedule: [s('legs'), s('push'), s('rest'), s('pull'), s('legs'), s('push'), s('rest')], types, exercises: ex, workouts: {}, example: true };
+  return { schedule: [s('push-a'), s('pull'), s('legs'), s('rest'), s('push-a'), s('legs'), s('rest')], types, exercises: ex, workouts: {}, example: true };
 }
 
 function tState() {
@@ -161,6 +164,7 @@ function tToday() {
       const last = lastFor(e.id, k);
       return `<div class="card t-ex">
         <div class="t-exhead"><h2>${esc(exName(e.id))}</h2><span class="muted small">${last ? 'Last: ' + fmtSets(last.sets) : 'First time'}</span></div>
+        ${t.exercises[e.id] && t.exercises[e.id].target ? `<div class="muted small t-target">Target ${esc(t.exercises[e.id].target)}</div>` : ''}
         <div class="t-set t-sethead muted small"><span>Set</span><span>kg</span><span>reps</span><span></span></div>
         ${e.sets.map((s, j) => {
           const p = last && last.sets[j] ? last.sets[j] : {};
