@@ -194,7 +194,7 @@ function vInjury() {
         <button class="t-mini" data-v="injtoggle" data-id="${j.id}">${j.status === 'healed' ? 'Reopen' : 'Healed'}</button></div>
         ${j.notes.length > 1 ? `<div class="v-spark">${j.notes.slice(-14).map(n => `<i title="${esc(n.date)}" style="height:${(n.strength || 0)}%"></i>`).join('')}</div><div class="muted small">Strength % over the last check-ins</div>` : ''}
         ${last ? `<div class="muted small" style="margin-top:6px">Last: ${esc(shortDate(last.date))} · pain ${last.pain}/10 · strength ${last.strength}%${last.text ? ' · ' + esc(last.text) : ''}</div>` : ''}
-        ${j.status !== 'healed' ? `<div class="v-form inj"><input id="vin-pain-${j.id}" type="text" inputmode="numeric" placeholder="Pain 0-10" aria-label="Pain 0 to 10"><input id="vin-str-${j.id}" type="text" inputmode="numeric" placeholder="Strength %" aria-label="Strength percent">
+        ${j.status !== 'healed' ? `<div class="v-form inj"><input id="vin-pain-${j.id}" type="text" inputmode="numeric" placeholder="Pain 0–10" aria-label="Pain 0 to 10"><input id="vin-str-${j.id}" type="text" inputmode="numeric" placeholder="Strength %" aria-label="Strength percent">
           <input id="vin-txt-${j.id}" placeholder="Note" aria-label="Note"><button class="btn primary" data-v="injnote" data-id="${j.id}">Log</button></div>` : ''}
       </section>`;
     }).join('')}`;

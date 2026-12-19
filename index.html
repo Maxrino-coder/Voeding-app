@@ -1,31 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-brand="forma">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>NTrition</title>
-  <meta name="theme-color" content="#102349">
+  <title>FORMA</title>
+  <meta name="theme-color" content="#0a0a0a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="NTrition">
+  <meta name="apple-mobile-web-app-title" content="FORMA">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/forma-192.png">
+  <link rel="apple-touch-icon" href="icons/forma-180.png">
+  <link rel="preload" href="fonts/michroma-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="forma.css">
 </head>
-<body>
+<body data-mod="home">
   <main id="view"></main>
 
   <nav class="tabbar">
-    <button data-tab="dag" class="active"><span class="ti">📅</span>Diary</button>
-    <button data-tab="weight"><span class="ti">⚖️</span>Weight</button>
-    <button data-tab="training"><span class="ti">🏋️</span>Training</button>
-    <button data-tab="supps"><span class="ti">💊</span>Supps</button>
-    <button data-tab="week"><span class="ti">📊</span>Week</button>
-    <button data-tab="goals"><span class="ti">🎯</span>Goals</button>
-    <button data-tab="voeding"><span class="ti">🥚</span>Foods</button>
-    <button data-tab="instellingen"><span class="ti">⚙️</span>Settings</button>
+    <button data-tab="home" class="active"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>VANDAAG</button>
+    <button data-tab="dag"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.5 6 7.7 6 10.8a6 6 0 0 1-12 0C6 10.7 8.5 7.5 12 3z"/></svg>FUEL</button>
+    <button data-tab="training"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6M6 6.5v11M18 6.5v11M21 9v6M6 12h12"/></svg>TRAIN</button>
+    <button data-tab="supps"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg>DOSE</button>
+    <button data-tab="weight"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h4v4h4v4h4v4h6"/></svg>PHASE</button>
+    <button data-tab="vital"><svg class="ico" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>VITAL</button>
   </nav>
 
   <div id="sheet" class="sheet hidden"></div>
@@ -37,5 +37,7 @@
   <script src="weight.js"></script>
   <script src="training.js"></script>
   <script src="supplements.js"></script>
+  <script src="vital.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>

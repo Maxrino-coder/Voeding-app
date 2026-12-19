@@ -1029,6 +1029,19 @@ function renderInstellingen() {
       </div>
       <input type="file" id="importfile" accept="application/json,.json" class="hidden">
     </div>
+    <div class="card fx-set">
+      <h2>Two versions</h2>
+      <p class="muted small">Same app and features, two looks. Each one can be added to your home screen on its own (Safari › Share › Add to Home Screen). Data is stored per installed app, so move it with Save backup / Restore backup.</p>
+      <div class="meal-actions">
+        <a class="btn grow" style="text-align:center;text-decoration:none;line-height:24px" href="${BRAND === 'ONYX' ? '../' : './'}">FORMA</a>
+        <a class="btn grow" style="text-align:center;text-decoration:none;line-height:24px" href="${BRAND === 'ONYX' ? './' : 'onyx/'}">ONYX</a>
+      </div>
+    </div>
+    <div class="card fx-set">
+      <h2>Linked goals</h2>
+      <p class="muted small">During the cut (1 Feb – 20 Jun 2027) your daily food goal comes from PHASE (block and check-in changes) and TRAIN (high or low carb day).</p>
+      <button class="btn block" data-act="${state.phaseGoals === false ? 'phaseon' : 'phaseoff'}">${state.phaseGoals === false ? 'Turn linked goals on' : 'Use my manual goals instead'}</button>
+    </div>
     <p class="muted small" style="text-align:center">${BRAND} v1.0 · ${BUILTIN_FOODS.length} built-in foods</p>`;
 
   $('#importfile').addEventListener('change', importData);
@@ -1140,7 +1153,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-render();
+// Pas tekenen als alle modules geladen zijn.
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else setTimeout(render);
 
 if ('serviceWorker' in navigator) {
   // Komt er een nieuwe versie binnen, laad dan één keer opnieuw zodat je meteen de update ziet.
@@ -1149,5 +1163,5 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController && !reloaded) { reloaded = true; location.reload(); }
   });
-  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.register(BRAND === 'ONYX' ? '../sw.js' : 'sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }

@@ -164,6 +164,7 @@ function renderWeight() {
       <h2>${ci.title}</h2>
       <p>${ci.text}</p>
       ${ci.avg != null ? `<div class="w-cmp small"><span>Your average <b>${fmtKg(ci.avg)}</b></span><span>Line <b>${fmtKg(ci.line)}</b></span><span>Diff <b>${ci.diff > 0 ? '+' : ''}${fmtKg(ci.diff)}</b></span></div>` : ''}
+      ${ci.action === 'cardio+' && typeof vCardioOk === 'function' && !vCardioOk().ok ? `<div class="fx-warn small"><b>VITAL:</b> ${esc(vCardioOk().why)} Check heart and blood pressure before you add cardio. <button class="btn ghost" data-go="vital">Open VITAL</button></div>` : ''}
       ${ci.action ? (applied ? `<div class="w-done">✓ Applied</div>` : `<button class="btn primary block" data-w="apply" data-mon="${ci.mon}" data-type="${ci.action}">I'll do this, apply it</button>`) : ''}
     </div>` : ''}
 
