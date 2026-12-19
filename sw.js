@@ -1,6 +1,6 @@
 // Bewaart de app op het toestel zodat ze ook zonder internet werkt.
 // Verhoog VERSION bij elke wijziging zodat telefoons de nieuwe versie ophalen.
-const VERSION = 'v14b';
+const VERSION = 'v15';
 const CACHE = 'voeding-' + VERSION;
 const FILES = [
   './',
@@ -9,6 +9,7 @@ const FILES = [
   'app.js',
   'cutplan.js',
   'weight.js',
+  'training.js',
   'foods.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

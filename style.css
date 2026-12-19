@@ -289,3 +289,46 @@ h1, h2, .kcal-big, .e-kcal, .macro .val, .preview .v { font-weight: 800; }
 .w-plan span { font-size: 11px; }
 .w-hist li { gap: 12px; }
 .w-hv { min-width: 74px; text-align: right; }
+
+/* Module Training + Cardio */
+.t-seg { margin: 0 0 12px; }
+.t-day .t-dayrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 6px; }
+.t-dayname { background: none; border: none; padding: 0; font-size: 28px; font-weight: 800; color: #fff; text-align: left; }
+.t-dayname .muted { font-size: 16px; }
+.t-carb { flex: none; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; background: var(--line); color: #fff; white-space: nowrap; }
+.t-carb.high { background: var(--c-carb); color: #102349; }
+.t-alert { border: 1.5px solid var(--danger); background: #3a1f33; border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; line-height: 1.4; }
+.t-alert b { color: var(--danger); }
+.t-note { font-size: 14px; }
+.t-note .btn { padding: 4px 0; margin-left: 4px; }
+.t-exhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.t-set { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; align-items: center; margin-bottom: 6px; }
+.t-sethead { margin-bottom: 2px; }
+.t-set input { width: 100%; padding: 10px; border-radius: 10px; border: 1.2px solid var(--line); background: #0d1d3d; color: #fff; font-size: 17px; font-weight: 700; }
+.t-n { font-weight: 700; text-align: center; }
+.t-check { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: transparent; color: transparent; font-size: 20px; font-weight: 800; }
+.t-check.on { background: #21a36b; border-color: #21a36b; color: #fff; }
+.t-exfoot { display: flex; align-items: center; gap: 4px; }
+.t-exfoot .btn { padding: 6px 8px; }
+.t-exfoot span { margin-left: auto; }
+.t-up { color: var(--accent); font-weight: 700; }
+.t-week li { cursor: pointer; }
+.t-wd { width: 40px; font-weight: 800; color: var(--muted); }
+.t-strike { text-decoration: line-through; color: var(--muted); }
+.t-split { margin: 6px 0 10px; }
+.t-split span { flex: 1; }
+.split.t-split { display: flex; }
+.t-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.t-pills button { border: 1.5px solid var(--line); background: transparent; border-radius: 999px; padding: 8px 13px; font-size: 14px; }
+.t-pills button.on { background: #fff; color: #102349; border-color: #fff; font-weight: 700; }
+.t-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.t-grid3 input { width: 100%; }
+.t-goal { display: flex; align-items: center; gap: 16px; }
+.t-goal svg { flex: none; }
+.t-steps { display: flex; justify-content: space-between; align-items: baseline; }
+.t-stepin { margin-top: 10px; }
+.t-mini { border: 1.2px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 9px; font-size: 13px; margin-left: 4px; }
+.t-mini.on { background: var(--danger); color: #102349; border-color: var(--danger); font-weight: 700; }
+.t-mini.del { color: var(--danger); }
+.t-stepin input, .sheet .w-input-row input { font-size: 18px; font-weight: 600; padding: 10px 12px; }
+.t-target { margin: -4px 0 6px; }

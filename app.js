@@ -25,6 +25,9 @@ function defaultState() {
     targets: { k: 0, c: 0, p: 0, f: 0 },
     weights: {},    // { 'JJJJ-MM-DD': kg }  (module Gewicht)
     cut: { startKg: null, adj: [] }, // cutplan: echt startgewicht en bijsturingen van de check-in
+    training: null, // module Training: { schedule, types, exercises, workouts }; training.js vult het voorbeeldschema in
+    cardio: [],     // module Cardio: [{ id, date, kind, level, min, extra, hr }]
+    steps: {},      // { 'JJJJ-MM-DD': stappen }
   };
 }
 
@@ -965,7 +968,7 @@ function renderInstellingen() {
       </div>
       <input type="file" id="importfile" accept="application/json,.json" class="hidden">
     </div>
-    <p class="muted small" style="text-align:center">NTrition v0.6.1 · ${BUILTIN_FOODS.length} built-in foods</p>`;
+    <p class="muted small" style="text-align:center">NTrition v0.7 · ${BUILTIN_FOODS.length} built-in foods</p>`;
 
   $('#importfile').addEventListener('change', importData);
 }
