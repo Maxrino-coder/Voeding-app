@@ -28,6 +28,7 @@ function defaultState() {
     training: null, // module Training: { schedule, types, exercises, workouts }; training.js vult het voorbeeldschema in
     cardio: [],     // module Cardio: [{ id, date, kind, level, min, extra, hr }]
     steps: {},      // { 'JJJJ-MM-DD': stappen }
+    supps: null,    // module Supplementen: { items, log, privateOn }; supplements.js vult het voorbeeldschema in
   };
 }
 
@@ -968,7 +969,7 @@ function renderInstellingen() {
       </div>
       <input type="file" id="importfile" accept="application/json,.json" class="hidden">
     </div>
-    <p class="muted small" style="text-align:center">NTrition v0.7 · ${BUILTIN_FOODS.length} built-in foods</p>`;
+    <p class="muted small" style="text-align:center">NTrition v0.8 · ${BUILTIN_FOODS.length} built-in foods</p>`;
 
   $('#importfile').addEventListener('change', importData);
 }
